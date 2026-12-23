@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- hand-fitted to the pixel grid: three fat cartridges, lit, over a light steel base -->
+  <path fill="#86c3e6" d="M1 2h4v6H1zM6 1h4v7H6zM11 2h4v6h-4z"/>
+  <path fill="#f3e6c4" d="M2 4h2v2H2zM7 3h2v2H7zM12 4h2v2h-2z"/>
+  <path fill="#aeb0a4" d="M0 8h16v7H0z"/>
+  <path fill="#24282b" d="M1 10h14v4H1z"/>
+  <path fill="#f5bd3f" d="M2 11h2v2H2zM6 11h2v2H6z"/>
+  <path fill="#4fdcff" d="M10 10h4v4h-4z"/>
+  <path fill="#d8fbff" d="M11 11h2v2h-2z"/>
+</svg>

@@ -41,12 +41,12 @@
     {#if loaded && !backups.length}
       <p>{t('No backups yet.')}</p>
     {:else}
-      <ul>
+      <ul class="records">
         {#each backups as b (b.path)}
           <li>
             <span>{new Date(b.unix * 1000).toLocaleString()}</span>
             <span class="dim">{t('{n} active mods', { n: b.count })}</span>
-            <button onclick={() => restore(b)}>{t('Load')}</button>
+            <button class="small" onclick={() => restore(b)}>{t('Load')}</button>
           </li>
         {/each}
       </ul>
@@ -59,32 +59,8 @@
   .dialog {
     width: min(520px, 92vw);
   }
-
-  p {
-    margin: 0;
-  }
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    overflow: auto;
-    display: grid;
-    gap: 0.3rem;
-  }
-  li {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.35rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--panel);
-  }
   li span:first-child {
     flex: 1;
-  }
-  .dim {
-    color: var(--dim);
-    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
   }
 </style>

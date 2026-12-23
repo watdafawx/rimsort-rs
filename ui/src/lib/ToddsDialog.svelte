@@ -129,25 +129,12 @@
   .dialog {
     width: min(560px, 92vw);
   }
-  fieldset {
-    display: grid;
-    gap: 0.4rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    margin: 0;
-  }
-  legend {
-    padding: 0 0.3rem;
-    color: var(--dim);
-  }
   .row {
     display: flex;
     align-items: center;
     gap: 0.6rem;
   }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  .row select {
+    flex: 1;
   }
 </style>

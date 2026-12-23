@@ -5,7 +5,7 @@
   import { open as pickFile, save as pickSave } from '@tauri-apps/plugin-dialog'
   import { openUrl, revealItemInDir } from '@tauri-apps/plugin-opener'
   import { onMount, untrack } from 'svelte'
-  import Icon from './lib/Icon.svelte'
+  import Icon, { type IconName } from './lib/Icon.svelte'
   import { initLanguage, t, T } from './lib/i18n.svelte'
   import { initTheme } from './lib/theme.svelte'
   import { initZoom, stepZoom } from './lib/zoom.svelte'
@@ -41,7 +41,6 @@
   import CompareDialog from './lib/CompareDialog.svelte'
   import SnapshotsDialog from './lib/SnapshotsDialog.svelte'
   import CommandPalette, { type PaletteAction } from './lib/CommandPalette.svelte'
-  import newIcon from './assets/mod/new.png'
   import Duplicates from './lib/Duplicates.svelte'
   import LogView from './lib/LogView.svelte'
   import MetaEditor from './lib/MetaEditor.svelte'
@@ -113,6 +112,15 @@
   let editMetaId = $state<string | null>(null)
   let view = $state<'mods' | 'log'>('mods')
 
+  const SOURCE: Record<string, [IconName, string]> = {
+    Ludeon: ['crown', T('RimWorld / official expansion')],
+    SteamWorkshop: ['workshop', T('Steam Workshop mod')],
+    Local: ['folder', T('Local mod')],
+    Git: ['branch', T('Contains a git repository')],
+    SteamCmd: ['terminal', T('Downloaded with SteamCMD')],
+    Unknown: ['unknown', T('Unknown source')],
+  }
+
   async function doImport() {
     const p = await pickFile({
       title: 'Import mod list',
@@ -140,6 +148,7 @@
     await navigator.clipboard.writeText(await call(commands.exportModlistText(format)))
     toast(what === 'Report' ? t('Report copied') : t('Package ids copied'), 2000)
   }
+  let menuHeight = $state(0)
   let menu = $state<{
     x: number
     y: number
@@ -458,7 +467,9 @@
 
 <div class="app">
   <header class="topbar">
-    <div class="brand"><Icon name="package" size={18} /><strong>RimSort-rs</strong></div>
+    <div class="brand">
+      <img src="/favicon.svg" alt="" width="22" height="22" /><strong>RimSort-rs</strong>
+    </div>
     {#if app.settings}
       <select
         class="instance"
@@ -477,6 +488,8 @@
     <div class="group">
       <button
         id="refresh"
+        class="ghost"
+        aria-label={t('Refresh')}
         onclick={doRefresh}
         disabled={app.scanning}
         use:tip={{
@@ -485,10 +498,11 @@
           keys: 'F5',
         }}
       >
-        <Icon name="refresh" />{t('Refresh')}
+        <Icon name="refresh" /><span class="lbl">{t('Refresh')}</span>
       </button>
       <button
         id="sort"
+        class="ghost"
         onclick={sortClicked}
         disabled={!app.loaded}
         use:tip={{
@@ -502,7 +516,7 @@
       </button>
       <button
         id="save"
-        class="primary"
+        class:primary={app.dirty}
         onclick={trySave}
         disabled={!app.loaded}
         use:tip={{
@@ -546,35 +560,40 @@
             style:top="calc(100% + 4px)"
             style:left="0"
           >
-            <button role="menuitem" onclick={doImport}>{t('Import list…')}</button>
-            <button role="menuitem" onclick={() => (showSnapshots = true)}>{t('Snapshots…')}</button
+            <button role="menuitem" onclick={doImport}
+              ><Icon name="external" />{t('Import list…')}</button
+            >
+            <button role="menuitem" onclick={() => (showSnapshots = true)}
+              ><Icon name="save" />{t('Snapshots…')}</button
             >
             <button role="menuitem" onclick={() => (compareWith = 'save')}
-              >{t('Compare lists…')}</button
+              ><Icon name="compare" />{t('Compare lists…')}</button
             >
             <button role="menuitem" onclick={() => (showBackups = true)}
-              >{t('Restore from backup…')}</button
+              ><Icon name="history" />{t('Restore from backup…')}</button
             >
             <button role="menuitem" onclick={() => (showDownload = true)}
-              >{t('Download mods…')}</button
+              ><Icon name="download" />{t('Download mods…')}</button
             >
             <button role="menuitem" onclick={() => (showSearch = true)}
-              >{t('Search in mod files…')}</button
+              ><Icon name="search" />{t('Search in mod files…')}</button
             >
             <button role="menuitem" onclick={() => (showTodds = true)}
-              >{t('Optimize textures…')}</button
+              ><Icon name="image" />{t('Optimize textures…')}</button
             >
             <hr />
             {#each EXPORTS as x (x.format)}
-              <button role="menuitem" onclick={() => doExport(x)}>{t(x.label)}</button>
+              <button role="menuitem" onclick={() => doExport(x)}
+                ><Icon name="save" />{t(x.label)}</button
+              >
             {/each}
             <hr />
             <button role="menuitem" onclick={() => copyList('Report', 'Report')}
-              >{t('Copy report')}</button
+              ><Icon name="copy" />{t('Copy report')}</button
             >
-            <button role="menuitem" onclick={() => copyList('PackageIds', 'Package ids')}>
-              {t('Copy package ids')}
-            </button>
+            <button role="menuitem" onclick={() => copyList('PackageIds', 'Package ids')}
+              ><Icon name="copy" />{t('Copy package ids')}</button
+            >
           </div>
         {/if}
       </div>
@@ -609,6 +628,7 @@
       <button
         id="clear"
         class="ghost"
+        aria-label={t('Clear')}
         onclick={clearActive}
         disabled={!app.loaded}
         use:tip={{
@@ -618,7 +638,7 @@
           ),
         }}
       >
-        <Icon name="trash" />{t('Clear')}
+        <Icon name="trash" /><span class="lbl">{t('Clear')}</span>
       </button>
     </div>
     <span class="vsep"></span>
@@ -641,6 +661,8 @@
       <button
         id="logtab"
         class="ghost"
+        aria-label="Log"
+        aria-pressed={view === 'log'}
         class:active={view === 'log'}
         onclick={() => (view = view === 'log' ? 'mods' : 'log')}
         use:tip={{
@@ -648,7 +670,7 @@
           text: T("RimWorld's log from its last run, with errors and warnings highlighted."),
         }}
       >
-        <Icon name="log" />Log
+        <Icon name="log" /><span class="lbl">Log</span>
       </button>
     </div>
     <span class="spacer"></span>
@@ -662,7 +684,12 @@
           e.stopPropagation()
           listMenu = false
           foldersMenu = !foldersMenu
-        }}><Icon name="folder" />{t('Folders')}<Icon name="chevron" size={14} /></button
+        }}
+        aria-label={t('Folders')}
+        ><Icon name="folder" /><span class="lbl">{t('Folders')}</span><Icon
+          name="chevron"
+          size={14}
+        /></button
       >
       {#if foldersMenu}
         <div
@@ -674,7 +701,7 @@
         >
           {#each FOLDERS as [kind, label] (kind)}
             <button role="menuitem" onclick={() => call(commands.openFolder(kind))}
-              >{t(label)}</button
+              ><Icon name="folder" />{t(label)}</button
             >
           {/each}
         </div>
@@ -687,11 +714,16 @@
           title: T('Unsaved changes'),
           text: T('The lists differ from ModsConfig.xml. Press Save to write them.'),
           keys: 'Ctrl+S',
-        }}><Icon name="dot" size={22} />{t('unsaved')}</span
+        }}>{t('unsaved')}</span
       >
     {/if}
-    <button id="settings" class="ghost" onclick={() => (showSettings = true)}>
-      <Icon name="settings" />{t('Settings')}
+    <button
+      id="settings"
+      class="ghost"
+      aria-label={t('Settings')}
+      onclick={() => (showSettings = true)}
+    >
+      <Icon name="settings" /><span class="lbl">{t('Settings')}</span>
     </button>
   </header>
 
@@ -714,8 +746,9 @@
 
   {#if app.missing.length}
     <div class="banner">
-      <button class="link" onclick={toggleMissing}>
-        ⚠ {app.missing.length === 1
+      <button class="link" onclick={toggleMissing} aria-expanded={showMissing}>
+        <Icon name="alert" />
+        {app.missing.length === 1
           ? t('{n} mod in ModsConfig.xml is not installed', { n: 1 })
           : t('{n} mods in ModsConfig.xml are not installed', { n: app.missing.length })}
       </button>
@@ -762,64 +795,17 @@
   >
     <aside class="info">
       {#if detail}
+        {@const [srcIcon, srcLabel] = SOURCE[detail.mod_type] ?? SOURCE.Unknown}
         {#if detail.preview}<img class="preview" src={convertFileSrc(detail.preview)} alt="" />{/if}
         <h3>{detail.name}</h3>
-        <dl>
-          <dt>{t('Package')}</dt>
-          <dd>{detail.package_id}</dd>
-          {#if detail.authors.length}<dt>{t('Authors')}</dt>
-            <dd>{detail.authors.join(', ')}</dd>{/if}
-          <dt>{t('Type')}</dt>
-          <dd>
-            {detail.mod_type}{detail.published_file_id ? ` · ${detail.published_file_id}` : ''}
-          </dd>
-          {#if detail.supported_versions.length}<dt>{t('Supports')}</dt>
-            <dd>{detail.supported_versions.join(', ')}</dd>{/if}
-          {#if detail.added}<dt title={t('When this mod folder first appeared on this PC')}>
-              {t('Added')}
-            </dt>
-            <dd>{new Date(detail.added * 1000).toLocaleDateString()}</dd>{/if}
-          {#if folderSize != null}<dt>{t('Size')}</dt>
-            <dd>{fmtBytes(folderSize)}</dd>{/if}
-          {#if detail.workshop_updated}<dt>{t('Updated')}</dt>
-            <dd>{new Date(detail.workshop_updated * 1000).toLocaleDateString()}</dd>{/if}
-          {#if detail.startup_ms != null}<dt title="Load time measured by the Loading Progress mod">
-              Startup
-            </dt>
-            <dd>
-              {Math.round(detail.startup_ms)} ms{detail.startup_off_thread_ms
-                ? ` (+${Math.round(detail.startup_off_thread_ms)} ms off-thread)`
-                : ''}
-            </dd>{/if}
-          {#if detail.mod_version}<dt>{t('Version')}</dt>
-            <dd>{detail.mod_version}</dd>{/if}
-          <dt>{t('Path')}</dt>
-          <dd class="path">{detail.path}</dd>
-          {#if detail.dependencies.length}<dt>{t('Depends on')}</dt>
-            <dd>
-              <PkgList ids={detail.dependencies} lookup={byPackage} onjump={pickFromPalette} />
-            </dd>{/if}
-          {#if dependents.length}<dt>{t('Required by')}</dt>
-            <dd>
-              <PkgList
-                ids={dependents.map((d) => d.package_id)}
-                lookup={byPackage}
-                onjump={pickFromPalette}
-              />
-            </dd>{/if}
-          {#if detail.load_after.length}<dt>{t('Load after')}</dt>
-            <dd>
-              <PkgList ids={detail.load_after} lookup={byPackage} onjump={pickFromPalette} />
-            </dd>{/if}
-          {#if detail.load_before.length}<dt>{t('Load before')}</dt>
-            <dd>
-              <PkgList ids={detail.load_before} lookup={byPackage} onjump={pickFromPalette} />
-            </dd>{/if}
-          {#if detail.incompatible_with.length}<dt>{t('Incompatible')}</dt>
-            <dd>
-              <PkgList ids={detail.incompatible_with} lookup={byPackage} onjump={pickFromPalette} />
-            </dd>{/if}
-        </dl>
+        {#if detail.authors.length}<p class="by">{detail.authors.join(', ')}</p>{/if}
+        <p class="pills">
+          <span><Icon name={srcIcon} size={13} />{t(srcLabel)}</span>
+          {#if detail.mod_version}<span>v{detail.mod_version.replace(/^v/i, '')}</span>{/if}
+          {#each detail.supported_versions as v (v)}<span
+              class:current={app.gameVersion.startsWith(v + '.')}>{v}</span
+            >{/each}
+        </p>
         {#if app.warnings[detail.id]}
           <ul class="warnings">
             {#each app.warnings[detail.id] as w (w.kind + w.other)}
@@ -839,16 +825,52 @@
             {/each}
           </ul>
         {/if}
-        {#if detail.tags.length}<p class="dim">Tags: {detail.tags.join(', ')}</p>{/if}
-        {#if detail.note}<p class="note">📝 {detail.note}</p>{/if}
         {#if detail.invalid_reason}<p class="bad">{detail.invalid_reason}</p>{/if}
+        {#if detail.note}<p class="note">{detail.note}</p>{/if}
+        {#if detail.tags.length}<p class="pills">
+            {#each detail.tags as tag (tag)}<span><Icon name="tag" size={12} />{tag}</span>{/each}
+          </p>{/if}
+        {#if detail.dependencies.length || dependents.length || detail.load_after.length || detail.load_before.length || detail.incompatible_with.length}
+          <dl class="block">
+            {#each [[T('Depends on'), detail.dependencies], [T('Required by'), dependents.map((d) => d.package_id)], [T('Load after'), detail.load_after], [T('Load before'), detail.load_before], [T('Incompatible'), detail.incompatible_with]] as const as [label, ids] (label)}
+              {#if ids.length}
+                <dt>{t(label)}</dt>
+                <dd><PkgList {ids} lookup={byPackage} onjump={pickFromPalette} /></dd>
+              {/if}
+            {/each}
+          </dl>
+        {/if}
+        <dl class="block">
+          <dt>{t('Package')}</dt>
+          <dd>{detail.package_id}</dd>
+          {#if detail.published_file_id}<dt>Workshop ID</dt>
+            <dd>{detail.published_file_id}</dd>{/if}
+          {#if folderSize != null}<dt>{t('Size')}</dt>
+            <dd>{fmtBytes(folderSize)}</dd>{/if}
+          {#if detail.workshop_updated}<dt>{t('Updated')}</dt>
+            <dd>{new Date(detail.workshop_updated * 1000).toLocaleDateString()}</dd>{/if}
+          {#if detail.added}<dt title={t('When this mod folder first appeared on this PC')}>
+              {t('Added')}
+            </dt>
+            <dd>{new Date(detail.added * 1000).toLocaleDateString()}</dd>{/if}
+          {#if detail.startup_ms != null}<dt title="Load time measured by the Loading Progress mod">
+              Startup
+            </dt>
+            <dd>
+              {Math.round(detail.startup_ms)} ms{detail.startup_off_thread_ms
+                ? ` (+${Math.round(detail.startup_off_thread_ms)} ms off-thread)`
+                : ''}
+            </dd>{/if}
+          <dt>{t('Path')}</dt>
+          <dd class="path">{detail.path}</dd>
+        </dl>
         <div class="desc" role="presentation" onclick={openDescLink}>
           <!-- eslint-disable-next-line svelte/no-at-html-tags -- richText() escapes everything and re-enables only a tag whitelist -->
           {@html richText(detail.description)}
         </div>
       {:else}
         <div class="empty">
-          <Icon name="info" size={30} />
+          <Icon name="package" size={34} />
           <p>{t('Select a mod to see its details.')}</p>
         </div>
       {/if}
@@ -926,8 +948,8 @@
       >
       <progress max={scan?.total || 1} value={scan?.done ?? 0}></progress>
     {:else if app.loaded}
-      <span class="chip">{t('RimWorld {version}', { version: app.gameVersion })}</span>
-      <span class="chip strong"
+      <span class="stat">{t('RimWorld {version}', { version: app.gameVersion })}</span>
+      <span class="stat strong"
         >{t('{active} active · {inactive} inactive', {
           active: app.active.length,
           inactive: app.inactive.length,
@@ -941,7 +963,7 @@
             text: T(
               'Missing required mods or incompatible mods in your active list. Click to filter the Active list; hover a mod to see why.',
             ),
-          }}><Icon name="error" size={13} />{t('{n} with errors', { n: app.errorCount })}</button
+          }}><Icon name="error" size={14} />{t('{n} with errors', { n: app.errorCount })}</button
         >{/if}
       {#if app.warningCount}<button
           class="chip warn"
@@ -952,20 +974,19 @@
               'Load-order problems, version mismatches or available replacements. Click to filter the Active list; hover a mod for details.',
             ),
           }}
-          ><Icon name="alert" size={13} />{t('{n} with warnings', { n: app.warningCount })}</button
+          ><Icon name="alert" size={14} />{t('{n} with warnings', { n: app.warningCount })}</button
         >{/if}
       {#if saveIds && prefs.saveMarks && newCount}<span
-          class="chip"
+          class="stat"
           use:tip={{
             title: T('New since your latest save'),
             text: T(
               'Active mods the newest save game was not made with. Adding mods to a running colony can break it.',
             ),
-          }}
-          ><img src={newIcon} alt="" width="16" height="16" />{t('{n} new', { n: newCount })}</span
+          }}>{t('{n} new', { n: newCount })}</span
         >{/if}
       {#if app.duplicates}<button
-          class="chip link"
+          class="chip"
           use:tip={{
             title: T('Duplicate package ids'),
             text: T(
@@ -978,7 +999,7 @@
       {#if app.syncTask}
         {@const sy = tasks[app.syncTask]}
         <span
-          class="chip syncing"
+          class="stat syncing"
           use:tip={{
             title: T('Fetching Steam details'),
             text: T(
@@ -1007,7 +1028,7 @@
         >
       {/if}
       <span class="spacer"></span>
-      <span class="dim"
+      <span class="dim scan"
         >{app.communityRules
           ? t('scanned in {ms} ms · {rules} community rules', {
               ms: app.scanMs,
@@ -1026,6 +1047,7 @@
         {t.text}
         {#if t.action}
           <button
+            class="primary small"
             onclick={() => {
               dismissToast(t.id)
               t.action!.run()
@@ -1060,7 +1082,7 @@
             </ul>
           </section>
         {/each}
-        <button onclick={() => (app.cycles = [])}>{t('Close')}</button>
+        <footer><button onclick={() => (app.cycles = [])}>{t('Close')}</button></footer>
       </div>
     </div>
   {/if}
@@ -1071,76 +1093,78 @@
     <div
       class="menu"
       role="menu"
-      style:left="{Math.min(menu.x, innerWidth - 230)}px"
-      style:top="{Math.min(menu.y, innerHeight - 260)}px"
+      style:left="{Math.min(menu.x, innerWidth - 250)}px"
+      style:top="{Math.max(8, Math.min(menu.y, innerHeight - menuHeight - 8))}px"
+      bind:offsetHeight={menuHeight}
     >
       {#if menu.list === 'active'}
         <button role="menuitem" onclick={() => act(() => disable(menu!.ids))}
-          >Disable{many ? ` ${menu.ids.length} mods` : ''}</button
+          ><Icon name="toggle" />Disable{many ? ` ${menu.ids.length} mods` : ''}</button
         >
       {:else}
         <button role="menuitem" onclick={() => act(() => enable(menu!.ids))}
-          >Enable{many ? ` ${menu.ids.length} mods` : ''}</button
+          ><Icon name="check" />Enable{many ? ` ${menu.ids.length} mods` : ''}</button
         >
       {/if}
       <hr />
       <button role="menuitem" disabled={!d} onclick={() => act(() => revealItemInDir(d!.path))}
-        >{t('Open folder')}</button
+        ><Icon name="folder" />{t('Open folder')}</button
       >
       <button
         role="menuitem"
         disabled={!menu.row.published_file_id}
         onclick={() => act(() => openUrl(workshopUrl(menu!.row.published_file_id!)))}
-        >{t('Open Workshop page')}</button
+        ><Icon name="workshop" />{t('Open Workshop page')}</button
       >
       <button
         role="menuitem"
         disabled={!menu.row.published_file_id}
         onclick={() => act(() => openUrl(steamUrl(menu!.row.published_file_id!)))}
-        >{t('Open in Steam client')}</button
+        ><Icon name="external" />{t('Open in Steam client')}</button
       >
       <button
         role="menuitem"
         disabled={!d?.url.startsWith('http')}
-        onclick={() => act(() => openUrl(d!.url))}>{t('Open mod URL')}</button
+        onclick={() => act(() => openUrl(d!.url))}><Icon name="link" />{t('Open mod URL')}</button
       >
       <hr />
       {#if menu.row.mod_type === 'SteamWorkshop'}
         <button role="menuitem" onclick={() => act(() => createLocalCopy(menu!.row.id))}>
-          {t('Create local copy')}
+          <Icon name="copy" />{t('Create local copy')}
         </button>
         <button
           role="menuitem"
           disabled={!menu.row.published_file_id}
-          onclick={() => act(() => unsubscribe(menu!.row))}>{t('Unsubscribe in Steam…')}</button
+          onclick={() => act(() => unsubscribe(menu!.row))}
+          ><Icon name="close" />{t('Unsubscribe in Steam…')}</button
         >
       {/if}
       {#if menu.row.mod_type === 'Git'}
         <button role="menuitem" onclick={() => act(() => updateGit(menu!.row.id))}>
-          {t('Update (git pull)')}
+          <Icon name="refresh" />{t('Update (git pull)')}
         </button>
       {/if}
       <button role="menuitem" onclick={() => act(() => (editMetaId = menu!.row.id))}
-        >{t('Color, tags & notes…')}</button
+        ><Icon name="tag" />{t('Color, tags & notes…')}</button
       >
       <button role="menuitem" onclick={() => act(() => (editRuleId = menu!.row.id))}
-        >{t('Edit rules…')}</button
+        ><Icon name="rules" />{t('Edit rules…')}</button
       >
       <button
         role="menuitem"
         class="danger-item"
         disabled={!d || menu.row.mod_type === 'Ludeon'}
-        onclick={() => act(() => (deleting = d))}>{t('Delete mod…')}</button
+        onclick={() => act(() => (deleting = d))}><Icon name="trash" />{t('Delete mod…')}</button
       >
       <hr />
       <button role="menuitem" onclick={() => act(() => copy(menu!.row.package_id))}
-        >{t('Copy package id')}</button
+        ><Icon name="copy" />{t('Copy package id')}</button
       >
       <button role="menuitem" onclick={() => act(() => copy(menu!.row.name))}
-        >{t('Copy name')}</button
+        ><Icon name="copy" />{t('Copy name')}</button
       >
       <button role="menuitem" disabled={!d} onclick={() => act(() => copy(d!.path))}
-        >{t('Copy path')}</button
+        ><Icon name="copy" />{t('Copy path')}</button
       >
     </div>
   {/if}
@@ -1194,8 +1218,8 @@
 <style>
   .app {
     height: 100vh;
-    display: grid;
-    grid-template-rows: auto auto auto auto 1fr auto;
+    display: flex;
+    flex-direction: column;
   }
 
   /* Top bar */
@@ -1203,23 +1227,23 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap; /* large interface sizes wrap the toolbar instead of clipping it */
-    gap: 0.35rem 0.5rem;
-    padding: 0.45rem 0.75rem;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
     background: var(--panel);
     border-bottom: 1px solid var(--line);
     min-width: 0;
   }
   .brand {
-    white-space: nowrap;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    color: var(--accent);
-    margin-right: 0.15rem;
+    gap: 0.5rem;
+    white-space: nowrap;
+    padding-right: 0.25rem;
   }
   .brand strong {
     color: var(--fg);
-    letter-spacing: -0.01em;
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
   }
   .instance {
     max-width: 12rem;
@@ -1229,19 +1253,15 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    flex-wrap: wrap;
   }
   .vsep {
     width: 1px;
-    height: 1.4rem;
+    height: 1.3rem;
     background: var(--line);
     margin: 0 0.25rem;
   }
   .spacer {
     flex: 1;
-  }
-  .topbar button.icon {
-    padding: 0.32rem 0.45rem;
   }
   .topbar button.active {
     background: var(--sel);
@@ -1253,38 +1273,54 @@
   .dirty {
     display: inline-flex;
     align-items: center;
+    gap: 0.45rem;
     color: var(--warn);
     font-weight: 600;
-    margin-right: 0.25rem;
+    margin: 0 0.4rem;
   }
-  .dirty :global(svg) {
-    margin-right: -0.2rem;
+  .dirty::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  @media (max-width: 1180px) {
+    .topbar .lbl,
+    .brand strong {
+      display: none;
+    }
   }
 
   /* Banners */
   .banner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.4rem 0.9rem;
-    background: color-mix(in srgb, var(--warn) 14%, var(--panel));
-    border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
-    font-size: 0.92em;
+    padding: 0.45rem 0.9rem;
+    background: color-mix(in srgb, var(--warn) 11%, var(--panel));
+    border-bottom: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line));
+  }
+  .banner > .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
   }
   .banner.external {
-    background: color-mix(in srgb, var(--accent) 13%, var(--panel));
-    border-bottom-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+    background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+    border-bottom-color: color-mix(in srgb, var(--accent) 30%, var(--line));
   }
   .banner button:not(.link) {
-    padding: 0.15rem 0.6rem;
+    min-height: var(--control-h-sm);
   }
   .missing {
+    flex-basis: 100%;
     list-style: none;
-    margin: 0.35rem 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.2rem;
-    font-size: 0.9em;
+    gap: 0.25rem;
     max-height: 9rem;
     overflow: auto;
   }
@@ -1293,30 +1329,37 @@
     align-items: baseline;
     gap: 0.7rem;
   }
-  .note {
-    margin: 0.3rem 0 0;
-    font-size: 0.85em;
+  .banner .note {
+    margin: 0;
+    font-size: 0.92em;
   }
 
   /* Main body */
   .body {
+    flex: 1;
     display: grid;
     gap: 0;
-    padding: 0.65rem 0.75rem;
+    padding: 0.6rem;
     min-height: 0;
   }
   .body.single {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .gutter {
+    position: relative;
     cursor: col-resize;
     touch-action: none;
-    border-radius: 4px;
-    transition: background 0.12s;
   }
-  .gutter:hover,
-  .gutter:active {
-    background: color-mix(in srgb, var(--accent) 45%, transparent);
+  .gutter::after {
+    content: '';
+    position: absolute;
+    inset: 0.5rem 2px;
+    border-radius: 2px;
+    transition: background-color 0.12s ease-out;
+  }
+  .gutter:hover::after,
+  .gutter:active::after {
+    background: color-mix(in srgb, var(--accent) 60%, transparent);
   }
 
   /* Info panel */
@@ -1325,19 +1368,45 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 0.85rem 0.95rem;
+    padding: 1rem 1.05rem;
     min-width: 0;
   }
   .info h3 {
-    font-size: 1.12rem;
-    margin: 0.1rem 0 0.7rem;
-    line-height: 1.25;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .by {
+    margin: 0.2rem 0 0;
+    color: var(--dim);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.7rem 0 0;
+  }
+  .pills span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 5px;
+    background: var(--panel-2);
+    color: var(--dim);
+    font-size: 0.88em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pills span.current {
+    color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 14%, transparent);
   }
   .empty {
     display: grid;
     place-items: center;
-    gap: 0.5rem;
-    margin-top: 3rem;
+    align-content: center;
+    gap: 0.75rem;
+    height: 100%;
     color: var(--dim);
     text-align: center;
   }
@@ -1348,27 +1417,31 @@
   .preview {
     width: 100%;
     border-radius: var(--radius-sm);
-    margin-bottom: 0.7rem;
-    border: 1px solid var(--line);
+    margin-bottom: 0.85rem;
     display: block;
   }
-  dl {
+  dl.block {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.3rem 0.75rem;
-    margin: 0;
-    font-size: 0.92em;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 0.85rem;
+    margin: 0.9rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.95em;
   }
   dt {
     color: var(--dim);
   }
   dd {
     margin: 0;
-    word-break: break-word;
+    overflow-wrap: anywhere;
   }
   .path {
-    font-size: 0.8em;
+    font-family: var(--mono);
+    font-size: 0.82em;
+    line-height: 1.5;
     color: var(--dim);
+    user-select: text;
   }
   .desc :global(a) {
     color: var(--accent);
@@ -1385,8 +1458,9 @@
   }
   .desc :global(blockquote) {
     margin: 0.3rem 0;
-    padding: 0.1rem 0.7rem;
-    border-left: 3px solid var(--line-strong);
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: var(--panel-2);
     color: var(--dim);
   }
   .desc :global(.h) {
@@ -1403,157 +1477,103 @@
   }
   .desc {
     white-space: pre-wrap;
-    font-size: 0.9em;
-    max-height: 40vh;
-    overflow: auto;
-    color: color-mix(in srgb, var(--fg) 88%, var(--dim));
+    line-height: 1.55;
     border-top: 1px solid var(--line);
-    padding-top: 0.7rem;
+    padding-top: 0.9rem;
     overflow-wrap: anywhere;
-    margin-top: 0.8rem;
+    margin-top: 0.9rem;
+    user-select: text;
   }
   .note {
     white-space: pre-wrap;
-    font-size: 0.88em;
     background: var(--panel-2);
-    border-left: 3px solid var(--accent);
-    padding: 0.4rem 0.6rem;
-    margin: 0.6rem 0;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.55rem 0.7rem;
+    margin: 0.8rem 0 0;
+    border-radius: var(--radius-sm);
   }
   .warnings {
-    margin: 0.7rem 0;
-    padding: 0.5rem 0.7rem 0.5rem 1.6rem;
-    font-size: 0.9em;
+    list-style: none;
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.8rem 0 0;
+    padding: 0.55rem 0.7rem;
     color: var(--warn);
-    background: color-mix(in srgb, var(--warn) 9%, var(--panel));
-    border: 1px solid color-mix(in srgb, var(--warn) 28%, var(--line));
+    background: color-mix(in srgb, var(--warn) 10%, var(--panel));
     border-radius: var(--radius-sm);
   }
   .warnings li.err {
     color: var(--err);
   }
-  .bad,
-  .err {
+  .bad {
     color: var(--err);
-  }
-  .warn {
-    color: var(--warn);
-  }
-  .dim {
-    color: var(--dim);
   }
 
   /* Status bar */
   .status {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.75rem;
+    gap: 0.9rem;
+    padding: 0 0.9rem;
     background: var(--panel);
     border-top: 1px solid var(--line);
-    font-size: 0.88em;
-    min-height: 2rem;
+    font-size: 0.93em;
+    height: 2.4rem;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
   }
-  .chip {
+  .stat {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.1rem 0.55rem;
-    border-radius: 999px;
-    background: var(--panel-2);
-    border: 1px solid var(--line);
-    color: var(--dim);
+    gap: 0.4rem;
   }
-  .chip.strong {
+  .stat.strong {
     color: var(--fg);
-  }
-  .chip.err {
-    color: var(--err);
-    border-color: color-mix(in srgb, var(--err) 40%, var(--line));
-    background: color-mix(in srgb, var(--err) 10%, var(--panel-2));
-  }
-  .chip.warn {
-    color: var(--warn);
-    border-color: color-mix(in srgb, var(--warn) 40%, var(--line));
-    background: color-mix(in srgb, var(--warn) 10%, var(--panel-2));
-  }
-  .chip.syncing progress {
-    width: 4.5rem;
-    height: 6px;
   }
   button.chip {
-    cursor: pointer;
-    padding: 0.1rem 0.55rem;
+    min-height: 1.7rem;
+    padding: 0 0.5rem;
+    gap: 0.35rem;
+    background: transparent;
+    border-color: transparent;
+    color: var(--dim);
+    font-weight: 500;
   }
-  button.chip:hover {
+  button.chip:hover:not(:disabled) {
     color: var(--fg);
+    background: var(--hover);
+  }
+  button.chip.err {
+    color: var(--err);
+    background: color-mix(in srgb, var(--err) 13%, transparent);
+  }
+  button.chip.warn {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 13%, transparent);
+  }
+  .syncing progress {
+    width: 4.5rem;
   }
   .job {
     max-width: 50ch;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
-  progress {
-    width: 12rem;
-    height: 0.5rem;
-    accent-color: var(--accent);
-  }
-  button.small {
-    padding: 0.05rem 0.5rem;
+  .scan {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  /* Menus */
   .dropdown {
     position: relative;
   }
-  .menu {
-    position: fixed;
-    z-index: 30;
-    min-width: 13rem;
-    background: var(--panel-2);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
-    padding: 0.3rem;
-    display: grid;
-    box-shadow: var(--shadow);
-    animation: rise 0.12s ease-out;
-  }
-  .menu button {
-    text-align: left;
-    border: 0;
-    background: none;
-    padding: 0.38rem 0.65rem;
-    border-radius: 5px;
-  }
-  .menu button:hover:not(:disabled) {
-    background: var(--hover);
-  }
-  .menu hr {
-    border: 0;
-    border-top: 1px solid var(--line);
-    margin: 0.25rem 0.2rem;
-    width: auto;
-  }
-  .menu .danger-item:not(:disabled) {
-    color: var(--err);
-  }
 
   /* Sort-cycle dialog */
-
-  .dialog {
-    max-width: 80vw;
-  }
-  .dialog h2 {
-    margin-bottom: 0.4rem;
-  }
   .cycle {
-    border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    padding: 0.55rem 0.75rem;
-    margin: 0.5rem 0;
-    font-size: 0.88em;
+    padding: 0.65rem 0.8rem;
     background: var(--panel-2);
   }
   .cycle ul {

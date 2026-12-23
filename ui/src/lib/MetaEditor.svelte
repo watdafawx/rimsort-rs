@@ -97,43 +97,29 @@
   .dialog {
     width: min(520px, 92vw);
   }
-
   .field {
     display: grid;
-    gap: 0.3rem;
+    gap: 0.35rem;
   }
   .lbl {
-    color: var(--dim);
-    font-size: 0.85rem;
+    font-weight: 600;
   }
   .swatches {
     display: flex;
-    gap: 0.4rem;
+    gap: 0.45rem;
     align-items: center;
     flex-wrap: wrap;
   }
   .sw {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    min-height: 0;
     border-radius: 50%;
     padding: 0;
     border: 2px solid transparent;
   }
   .sw.on {
     border-color: var(--fg);
-  }
-  input[type='color'] {
-    padding: 0;
-    width: 2rem;
-    height: 1.7rem;
-  }
-  textarea {
-    font: inherit;
-    color: inherit;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    padding: 0.4rem;
-    resize: vertical;
+    box-shadow: inset 0 0 0 2px var(--panel);
   }
 </style>

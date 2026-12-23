@@ -50,7 +50,7 @@ export function setRecentDays(days: number) {
   persist()
 }
 
-export const ROW_HEIGHT = { compact: 24, normal: 28, comfortable: 34 } as const
+export const ROW_HEIGHT = { compact: 26, normal: 32, comfortable: 40 } as const
 
 export function setDensity(d: 'compact' | 'normal' | 'comfortable') {
   prefs.density = d

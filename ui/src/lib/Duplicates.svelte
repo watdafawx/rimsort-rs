@@ -62,8 +62,12 @@
                 </div>
                 <div class="acts">
                   {#if c.active}<span class="using">{t('in use')}</span>
-                  {:else}<button onclick={() => use(c.id)}>{t('Use this copy')}</button>{/if}
-                  <button onclick={() => revealItemInDir(c.path)}>{t('Open folder')}</button>
+                  {:else}<button class="small" onclick={() => use(c.id)}
+                      >{t('Use this copy')}</button
+                    >{/if}
+                  <button class="small ghost" onclick={() => revealItemInDir(c.path)}
+                    >{t('Open folder')}</button
+                  >
                 </div>
               </div>
             {/each}
@@ -79,37 +83,35 @@
   .dialog {
     width: min(820px, 94vw);
   }
-
   .groups {
     overflow: auto;
     display: grid;
-    gap: 0.7rem;
+    gap: 1.1rem;
   }
   section {
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 0.5rem 0.7rem;
-    background: var(--panel);
     display: grid;
-    gap: 0.35rem;
+    gap: 0.3rem;
   }
   .copy {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    padding: 0.35rem 0.5rem;
-    border-radius: 5px;
-    border: 1px solid transparent;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg);
   }
   .copy.active {
-    border-color: var(--accent);
+    border-color: var(--sel-line);
+    background: var(--sel);
   }
   .what {
     min-width: 0;
   }
   .path {
-    font-size: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.8em;
     word-break: break-all;
   }
   .src {
@@ -117,16 +119,13 @@
   }
   .acts {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.4rem;
     align-items: center;
     flex: none;
   }
   .using {
     color: var(--accent);
     font-weight: 600;
-  }
-  .dim {
-    color: var(--dim);
-    font-size: 0.85em;
+    padding: 0 0.5rem;
   }
 </style>

@@ -168,7 +168,6 @@
     align-items: center;
     gap: 0.4rem 1.1rem;
   }
-  .check,
   .ext {
     display: inline-flex;
     align-items: center;

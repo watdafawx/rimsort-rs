@@ -4,7 +4,6 @@
   import { cachedDetail, cachedSteam, prefetch } from './hovercache'
   import { t, T } from './i18n.svelte'
   import Icon from './Icon.svelte'
-  import steamIcon from '../assets/mod/steam_icon.png'
   import { ago, prefs } from './prefs.svelte'
   import { app, describe, isError } from './store.svelte'
 
@@ -155,7 +154,7 @@
 
     {#if steam && !steam.removed}
       <p class="steam">
-        <img src={steamIcon} alt="" width="14" height="14" />
+        <Icon name="workshop" size={14} />
         {t('{n} subscribers', { n: fmtCount(steam.subscriptions ?? 0) })}
         {#if steam.favorited}· {t('{n} favorites', { n: fmtCount(steam.favorited ?? 0) })}{/if}
       </p>
@@ -178,7 +177,7 @@
         {#each row.tags as g (g)}<span class="chip">{g}</span>{/each}
       </p>
     {/if}
-    {#if detail?.note}<p class="note">📝 {detail.note}</p>{/if}
+    {#if detail?.note}<p class="note">{detail.note}</p>{/if}
   </div>
 </div>
 
@@ -222,7 +221,7 @@
   .chip {
     font-size: 0.72rem;
     padding: 0 0.4rem;
-    border-radius: 999px;
+    border-radius: 4px;
     background: var(--panel);
     border: 1px solid var(--line);
     color: var(--dim);
@@ -263,7 +262,7 @@
     overflow-wrap: anywhere;
   }
   .mono {
-    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-family: var(--mono);
     font-size: 0.95em;
   }
   .steam {
@@ -279,8 +278,8 @@
     font-size: 0.83em;
     color: var(--dim);
     line-height: 1.35;
-    border-left: 2px solid var(--line-strong);
-    padding-left: 0.5rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--line);
   }
   .rel,
   .note {

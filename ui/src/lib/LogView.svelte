@@ -80,12 +80,16 @@
     <strong>Player.log</strong>
     <span class="err">{t('{n} errors', { n: counts.err })}</span>
     <span class="warn">{t('{n} warnings', { n: counts.warn })}</span>
-    <label><input type="checkbox" bind:checked={problemsOnly} /> {t('problems only')}</label>
-    <label><input type="checkbox" bind:checked={follow} /> {t('follow')}</label>
+    <label class="check"
+      ><input type="checkbox" bind:checked={problemsOnly} /> {t('problems only')}</label
+    >
+    <label class="check"><input type="checkbox" bind:checked={follow} /> {t('follow')}</label>
     <input type="search" placeholder={t('Search log…')} bind:value={query} />
-    <button onclick={copyAll}>{t('Copy')}</button>
-    <button onclick={() => path && revealItemInDir(path)} disabled={!path}>{t('Open file')}</button>
-    <button onclick={() => (lines = [])}>{t('Clear view')}</button>
+    <button class="small" onclick={copyAll}>{t('Copy')}</button>
+    <button class="small" onclick={() => path && revealItemInDir(path)} disabled={!path}
+      >{t('Open file')}</button
+    >
+    <button class="small" onclick={() => (lines = [])}>{t('Clear view')}</button>
   </header>
   {#if problem}
     <p class="empty">{problem}</p>
@@ -111,54 +115,47 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+    background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius);
     overflow: hidden;
   }
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.4rem 0.6rem;
-    background: var(--panel);
+    padding: 0.55rem 0.7rem;
     border-bottom: 1px solid var(--line);
+  }
+  header strong {
+    font-size: 1.1rem;
   }
   header input[type='search'] {
     flex: 1;
     min-width: 6rem;
   }
   label {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
     color: var(--dim);
     white-space: nowrap;
   }
   .err {
-    color: #f56565;
+    color: var(--err);
   }
   .warn {
-    color: #ecc94b;
+    color: var(--warn);
   }
   .scroll {
     flex: 1;
     overflow: auto;
-    font:
-      12px/1.45 ui-monospace,
-      'Cascadia Mono',
-      Consolas,
-      monospace;
-    padding: 0.4rem 0.6rem;
+    background: var(--bg);
+    font: 12px/1.55 var(--mono);
+    padding: 0.6rem 0.8rem;
+    user-select: text;
   }
   .line {
     white-space: pre-wrap;
     word-break: break-word;
-  }
-  .line.err {
-    color: #f56565;
-  }
-  .line.warn {
-    color: #ecc94b;
   }
   .empty {
     color: var(--dim);

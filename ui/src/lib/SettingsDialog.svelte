@@ -169,267 +169,270 @@
       {/each}
     </div>
 
-    {#if tab === 'locations'}
-      <div class="row">
-        <label for="inst">{t('Instance')}</label>
-        <select
-          id="inst"
-          value={app.settings!.current_instance}
-          onchange={(e) => switchTo(e.currentTarget.value)}
-        >
-          {#each app.settings!.instances as i (i.name)}<option>{i.name}</option>{/each}
-        </select>
-        <button onclick={remove} disabled={app.settings!.instances.length < 2}>{t('Delete')}</button
-        >
-        <input placeholder={t('New instance name')} bind:value={newName} />
-        <button onclick={create} disabled={!newName.trim()}>{t('Create')}</button>
-      </div>
+    <div class="page">
+      {#if tab === 'locations'}
+        <div class="row">
+          <label for="inst">{t('Instance')}</label>
+          <select
+            id="inst"
+            value={app.settings!.current_instance}
+            onchange={(e) => switchTo(e.currentTarget.value)}
+          >
+            {#each app.settings!.instances as i (i.name)}<option>{i.name}</option>{/each}
+          </select>
+          <button onclick={remove} disabled={app.settings!.instances.length < 2}
+            >{t('Delete')}</button
+          >
+          <input placeholder={t('New instance name')} bind:value={newName} />
+          <button onclick={create} disabled={!newName.trim()}>{t('Create')}</button>
+        </div>
 
-      {#each FIELDS as [key, label] (key)}
-        {@const check = app.settings!.checks.find((c) => c.kind === key.replace('_folder', ''))}
-        <div class="field">
-          <label for={key}>{t(label)}</label>
-          <div class="row">
-            <input id={key} bind:value={draft[key]} spellcheck="false" />
-            <button onclick={() => browse(key)}>{t('Browse…')}</button>
+        {#each FIELDS as [key, label] (key)}
+          {@const check = app.settings!.checks.find((c) => c.kind === key.replace('_folder', ''))}
+          <div class="field">
+            <label for={key}>{t(label)}</label>
+            <div class="row">
+              <input id={key} bind:value={draft[key]} spellcheck="false" />
+              <button onclick={() => browse(key)}>{t('Browse…')}</button>
+            </div>
+            {#if check && !check.ok && check.path === draft[key]}<small class="bad"
+                >{check.reason}</small
+              >{/if}
           </div>
-          {#if check && !check.ok && check.path === draft[key]}<small class="bad"
-              >{check.reason}</small
-            >{/if}
-        </div>
-      {/each}
+        {/each}
 
-      <div class="field">
-        <label for="run_args">{t('Game launch arguments')}</label>
-        <input
-          id="run_args"
-          bind:value={draft.run_args}
-          spellcheck="false"
-          placeholder="-popupwindow"
-        />
-        <label class="check"
-          ><input type="checkbox" bind:checked={draft.launch_via_steam} />
-          {t('Launch through Steam (arguments are ignored)')}</label
-        >
-      </div>
+        <div class="field">
+          <label for="run_args">{t('Game launch arguments')}</label>
+          <input
+            id="run_args"
+            bind:value={draft.run_args}
+            spellcheck="false"
+            placeholder="-popupwindow"
+          />
+          <label class="check"
+            ><input type="checkbox" bind:checked={draft.launch_via_steam} />
+            {t('Launch through Steam (arguments are ignored)')}</label
+          >
+        </div>
 
-      <div class="row">
-        <button onclick={detect}>{t('Auto-detect')}</button>
-        <span class="dim">{notes.join(' · ')}</span>
-      </div>
-    {/if}
+        <div class="row">
+          <button onclick={detect}>{t('Auto-detect')}</button>
+          <span class="dim">{notes.join(' · ')}</span>
+        </div>
+      {/if}
 
-    {#if tab === 'sorting'}
-      <fieldset>
-        <legend>{t('Sorting & validation')}</legend>
-        <div class="row">
-          <label for="sort-algo">{t('Sorting algorithm')}</label>
-          <select
-            id="sort-algo"
-            value={opts.alphabetical_sort ? 'alpha' : 'topo'}
-            onchange={(e) => (opts.alphabetical_sort = e.currentTarget.value === 'alpha')}
+      {#if tab === 'sorting'}
+        <fieldset>
+          <legend>{t('Sorting & validation')}</legend>
+          <div class="row">
+            <label for="sort-algo">{t('Sorting algorithm')}</label>
+            <select
+              id="sort-algo"
+              value={opts.alphabetical_sort ? 'alpha' : 'topo'}
+              onchange={(e) => (opts.alphabetical_sort = e.currentTarget.value === 'alpha')}
+            >
+              <option value="topo">{t('Topological (recommended)')}</option>
+              <option value="alpha">{t('Alphabetical (deprecated in RimSort)')}</option>
+            </select>
+          </div>
+          <label class="check"
+            ><input type="checkbox" bind:checked={opts.dependencies_as_load_after} />
+            {t('Treat declared dependencies as “load after” when sorting')}</label
           >
-            <option value="topo">{t('Topological (recommended)')}</option>
-            <option value="alpha">{t('Alphabetical (deprecated in RimSort)')}</option>
-          </select>
-        </div>
-        <label class="check"
-          ><input type="checkbox" bind:checked={opts.dependencies_as_load_after} />
-          {t('Treat declared dependencies as “load after” when sorting')}</label
-        >
-        <label class="check"
-          ><input type="checkbox" bind:checked={opts.use_alternative_ids} />
-          {t('Alternative package ids satisfy a dependency')}</label
-        >
-        <label class="check"
-          ><input type="checkbox" bind:checked={opts.prefer_versioned} />
-          {t('Prefer version-specific About.xml entries (needs rescan)')}</label
-        >
-      </fieldset>
-    {/if}
+          <label class="check"
+            ><input type="checkbox" bind:checked={opts.use_alternative_ids} />
+            {t('Alternative package ids satisfy a dependency')}</label
+          >
+          <label class="check"
+            ><input type="checkbox" bind:checked={opts.prefer_versioned} />
+            {t('Prefer version-specific About.xml entries (needs rescan)')}</label
+          >
+        </fieldset>
+      {/if}
 
-    {#if tab === 'appearance'}
-      <fieldset>
-        <legend>{t('Appearance')}</legend>
-        <div class="row">
-          <label for="theme-select">{t('Theme')}</label>
-          <select
-            id="theme-select"
-            value={theme.mode}
-            onchange={(e) => setTheme(e.currentTarget.value as ThemeMode)}
+      {#if tab === 'appearance'}
+        <fieldset>
+          <legend>{t('Appearance')}</legend>
+          <div class="row">
+            <label for="theme-select">{t('Theme')}</label>
+            <select
+              id="theme-select"
+              value={theme.mode}
+              onchange={(e) => setTheme(e.currentTarget.value as ThemeMode)}
+            >
+              <option value="auto">{t('Match system')}</option>
+              <option value="dark">{t('Dark')}</option>
+              <option value="light">{t('Light')}</option>
+            </select>
+            <label for="lang-select">{t('Language')}</label>
+            <select
+              id="lang-select"
+              value={i18n.lang}
+              onchange={(e) => setLanguage(e.currentTarget.value)}
+            >
+              {#each LANGS as l (l.code)}<option value={l.code}>{l.label}</option>{/each}
+            </select>
+          </div>
+          <div class="row">
+            <label for="zoom-select">{t('Interface size')}</label>
+            <select
+              id="zoom-select"
+              value={zoom.level}
+              onchange={(e) => setZoom(Number(e.currentTarget.value))}
+            >
+              {#each ZOOM_STEPS as z (z)}<option value={z}>{Math.round(z * 100)}%</option>{/each}
+            </select>
+            <span class="dim">Ctrl + / Ctrl − / Ctrl 0</span>
+          </div>
+          <div class="row">
+            <label for="recent-select">{t('Mark recently changed mods')}</label>
+            <select
+              id="recent-select"
+              value={prefs.recentDays}
+              onchange={(e) => setRecentDays(Number(e.currentTarget.value))}
+            >
+              {#each RECENT_CHOICES as d (d)}
+                <option value={d}
+                  >{d === 0
+                    ? t('Off')
+                    : d === 1
+                      ? t('Last day')
+                      : t('Last {n} days', { n: d })}</option
+                >
+              {/each}
+            </select>
+          </div>
+          <div class="row">
+            <label for="density-select">{t('Row density')}</label>
+            <select
+              id="density-select"
+              value={prefs.density}
+              onchange={(e) =>
+                setDensity(e.currentTarget.value as 'compact' | 'normal' | 'comfortable')}
+            >
+              <option value="compact">{t('Compact')}</option>
+              <option value="normal">{t('Normal')}</option>
+              <option value="comfortable">{t('Comfortable')}</option>
+            </select>
+          </div>
+          <label class="check"
+            ><input
+              type="checkbox"
+              checked={prefs.sourceIcons}
+              onchange={(e) => setPref('sourceIcons', e.currentTarget.checked)}
+            />
+            {t('Show source icons (Steam, Ludeon, local folder)')}</label
           >
-            <option value="auto">{t('Match system')}</option>
-            <option value="dark">{t('Dark')}</option>
-            <option value="light">{t('Light')}</option>
-          </select>
-          <label for="lang-select">{t('Language')}</label>
-          <select
-            id="lang-select"
-            value={i18n.lang}
-            onchange={(e) => setLanguage(e.currentTarget.value)}
+          <label class="check"
+            ><input
+              type="checkbox"
+              checked={prefs.typeIcons}
+              onchange={(e) => setPref('typeIcons', e.currentTarget.checked)}
+            />
+            {t('Show C# / XML content icons')}</label
           >
-            {#each LANGS as l (l.code)}<option value={l.code}>{l.label}</option>{/each}
-          </select>
-        </div>
-        <div class="row">
-          <label for="zoom-select">{t('Interface size')}</label>
-          <select
-            id="zoom-select"
-            value={zoom.level}
-            onchange={(e) => setZoom(Number(e.currentTarget.value))}
+          <label class="check"
+            ><input
+              type="checkbox"
+              checked={prefs.previewSort}
+              onchange={(e) => setPref('previewSort', e.currentTarget.checked)}
+            />
+            {t('Preview what Sort will change before applying it')}</label
           >
-            {#each ZOOM_STEPS as z (z)}<option value={z}>{Math.round(z * 100)}%</option>{/each}
-          </select>
-          <span class="dim">Ctrl + / Ctrl − / Ctrl 0</span>
-        </div>
-        <div class="row">
-          <label for="recent-select">{t('Mark recently changed mods')}</label>
-          <select
-            id="recent-select"
-            value={prefs.recentDays}
-            onchange={(e) => setRecentDays(Number(e.currentTarget.value))}
+          <label class="check"
+            ><input
+              type="checkbox"
+              checked={prefs.autoRefresh}
+              onchange={(e) => setPref('autoRefresh', e.currentTarget.checked)}
+            />
+            {t('Rescan automatically when mods change on disk')}</label
           >
-            {#each RECENT_CHOICES as d (d)}
-              <option value={d}
-                >{d === 0
-                  ? t('Off')
-                  : d === 1
-                    ? t('Last day')
-                    : t('Last {n} days', { n: d })}</option
-              >
-            {/each}
-          </select>
-        </div>
-        <div class="row">
-          <label for="density-select">{t('Row density')}</label>
-          <select
-            id="density-select"
-            value={prefs.density}
-            onchange={(e) =>
-              setDensity(e.currentTarget.value as 'compact' | 'normal' | 'comfortable')}
+          <label class="check"
+            ><input
+              type="checkbox"
+              checked={prefs.saveMarks}
+              onchange={(e) => setPref('saveMarks', e.currentTarget.checked)}
+            />
+            {t('Mark mods that are new since the latest save game')}</label
           >
-            <option value="compact">{t('Compact')}</option>
-            <option value="normal">{t('Normal')}</option>
-            <option value="comfortable">{t('Comfortable')}</option>
-          </select>
-        </div>
-        <label class="check"
-          ><input
-            type="checkbox"
-            checked={prefs.sourceIcons}
-            onchange={(e) => setPref('sourceIcons', e.currentTarget.checked)}
-          />
-          {t('Show source icons (Steam, Ludeon, local folder)')}</label
-        >
-        <label class="check"
-          ><input
-            type="checkbox"
-            checked={prefs.typeIcons}
-            onchange={(e) => setPref('typeIcons', e.currentTarget.checked)}
-          />
-          {t('Show C# / XML content icons')}</label
-        >
-        <label class="check"
-          ><input
-            type="checkbox"
-            checked={prefs.previewSort}
-            onchange={(e) => setPref('previewSort', e.currentTarget.checked)}
-          />
-          {t('Preview what Sort will change before applying it')}</label
-        >
-        <label class="check"
-          ><input
-            type="checkbox"
-            checked={prefs.autoRefresh}
-            onchange={(e) => setPref('autoRefresh', e.currentTarget.checked)}
-          />
-          {t('Rescan automatically when mods change on disk')}</label
-        >
-        <label class="check"
-          ><input
-            type="checkbox"
-            checked={prefs.saveMarks}
-            onchange={(e) => setPref('saveMarks', e.currentTarget.checked)}
-          />
-          {t('Mark mods that are new since the latest save game')}</label
-        >
-      </fieldset>
-    {/if}
+        </fieldset>
+      {/if}
 
-    {#if tab === 'databases'}
-      <fieldset>
-        <legend>{t('Rule databases')}</legend>
-        <div class="row">
-          <button onclick={updateDbs} disabled={dbBusy}
-            >{dbBusy ? t('Updating…') : t('Update databases')}</button
-          >
-          <span class="dim"
-            >{t(
-              'Community rules, Use This Instead, No Version Warning. Applied on the next rescan.',
-            )}</span
-          >
-        </div>
-        {#each dbResults as r (r.name)}
-          <div class="dbrow" class:bad={r.status === 'Failed'}>
-            <strong>{r.name}</strong>
-            <span
-              >{r.status === 'Updated'
-                ? t('updated')
-                : r.status === 'NotModified'
-                  ? t('already up to date')
-                  : t('failed')} — {r.detail}</span
+      {#if tab === 'databases'}
+        <fieldset>
+          <legend>{t('Rule databases')}</legend>
+          <div class="row">
+            <button onclick={updateDbs} disabled={dbBusy}
+              >{dbBusy ? t('Updating…') : t('Update databases')}</button
+            >
+            <span class="dim"
+              >{t(
+                'Community rules, Use This Instead, No Version Warning. Applied on the next rescan.',
+              )}</span
             >
           </div>
-        {/each}
-      </fieldset>
-    {/if}
-
-    {#if tab === 'about'}
-      <fieldset>
-        <legend>RimSort-rs {version}</legend>
-        <p class="dim">
-          A fast rewrite of RimSort in Rust, Tauri and Svelte. It reads and writes
-          RimSort-compatible settings, rules and lists. Licensed GPL-3.0, derived from RimSort.
-        </p>
-        <div class="row">
-          <button onclick={() => openUrl('https://github.com/RimSort/RimSort')}
-            >RimSort project</button
-          >
-          <button onclick={() => openUrl('https://github.com/joseasoler/todds')}>todds</button>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Keyboard shortcuts</legend>
-        <dl class="keys">
-          {#each SHORTCUTS as [k, what] (k)}
-            <dt><kbd>{k}</kbd></dt>
-            <dd>{what}</dd>
+          {#each dbResults as r (r.name)}
+            <div class="dbrow" class:bad={r.status === 'Failed'}>
+              <strong>{r.name}</strong>
+              <span
+                >{r.status === 'Updated'
+                  ? t('updated')
+                  : r.status === 'NotModified'
+                    ? t('already up to date')
+                    : t('failed')} — {r.detail}</span
+              >
+            </div>
           {/each}
-        </dl>
-      </fieldset>
-    {/if}
+        </fieldset>
+      {/if}
 
-    {#if tab === 'maintenance'}
-      <fieldset>
-        <legend>Troubleshooting</legend>
-        {#each FIXES as f (f.fix)}
+      {#if tab === 'about'}
+        <fieldset>
+          <legend>RimSort-rs {version}</legend>
+          <p class="dim">
+            A fast rewrite of RimSort in Rust, Tauri and Svelte. It reads and writes
+            RimSort-compatible settings, rules and lists. Licensed GPL-3.0, derived from RimSort.
+          </p>
+          <div class="row">
+            <button onclick={() => openUrl('https://github.com/RimSort/RimSort')}
+              >RimSort project</button
+            >
+            <button onclick={() => openUrl('https://github.com/joseasoler/todds')}>todds</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Keyboard shortcuts</legend>
+          <dl class="keys">
+            {#each SHORTCUTS as [k, what] (k)}
+              <dt><kbd>{k}</kbd></dt>
+              <dd>{what}</dd>
+            {/each}
+          </dl>
+        </fieldset>
+      {/if}
+
+      {#if tab === 'maintenance'}
+        <fieldset>
+          <legend>Troubleshooting</legend>
+          {#each FIXES as f (f.fix)}
+            <div class="fix">
+              <div>
+                <strong>{f.title}</strong>
+                <p class="dim">{f.help}</p>
+              </div>
+              <button onclick={() => runFix(f)}>Review…</button>
+            </div>
+          {/each}
           <div class="fix">
             <div>
-              <strong>{f.title}</strong>
-              <p class="dim">{f.help}</p>
+              <strong>Verify game files</strong>
+              <p class="dim">Asks Steam to check and repair the RimWorld installation.</p>
             </div>
-            <button onclick={() => runFix(f)}>Review…</button>
+            <button onclick={() => openUrl('steam://validate/294100')}>Open in Steam</button>
           </div>
-        {/each}
-        <div class="fix">
-          <div>
-            <strong>Verify game files</strong>
-            <p class="dim">Asks Steam to check and repair the RimWorld installation.</p>
-          </div>
-          <button onclick={() => openUrl('steam://validate/294100')}>Open in Steam</button>
-        </div>
-      </fieldset>
-    {/if}
+        </fieldset>
+      {/if}
+    </div>
 
     <footer>
       <button onclick={onclose}>{t('Cancel')}</button>
@@ -439,19 +442,23 @@
 </div>
 
 <style>
+  .dialog {
+    width: min(720px, 92vw);
+    height: min(640px, 88vh);
+    grid-template-rows: auto auto 1fr auto;
+  }
   .tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.15rem;
     border-bottom: 1px solid var(--line);
-    margin: 0 -0.25rem;
   }
   .tabs button {
     border: 0;
     border-bottom: 2px solid transparent;
-    border-radius: 6px 6px 0 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     background: transparent;
     color: var(--dim);
-    padding: 0.4rem 0.85rem;
   }
   .tabs button:hover:not(:disabled) {
     background: var(--hover);
@@ -462,17 +469,19 @@
     border-bottom-color: var(--accent);
     font-weight: 600;
   }
-  .dialog {
-    min-height: 26rem;
+  .page {
+    display: grid;
+    align-content: start;
+    gap: 0.85rem;
+    min-height: 0;
+    overflow: auto;
+    margin: 0 -0.3rem;
+    padding: 0.1rem 0.3rem;
   }
-  .dialog {
-    width: min(720px, 92vw);
-  }
-
   .keys {
     display: grid;
     grid-template-columns: max-content 1fr;
-    gap: 0.3rem 1rem;
+    gap: 0.45rem 1rem;
     margin: 0;
   }
   .keys dd {
@@ -484,7 +493,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.35rem 0;
+    padding: 0.5rem 0;
   }
   .fix + .fix {
     border-top: 1px solid var(--line);
@@ -499,39 +508,29 @@
   }
   .row input {
     flex: 1;
+    min-width: 0;
+  }
+  .row > label {
+    min-width: 5.5rem;
+  }
+  fieldset .row > label:first-child {
+    flex: 0 0 15rem;
   }
   .field {
     display: grid;
-    gap: 0.25rem;
+    gap: 0.3rem;
   }
-  fieldset {
-    display: grid;
-    gap: 0.35rem;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-  }
-  legend {
-    color: var(--dim);
-    padding: 0 0.3rem;
-  }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .check input {
-    flex: none;
+  .field > label:first-child {
+    font-weight: 600;
   }
   .dbrow {
     display: flex;
     gap: 0.6rem;
-    font-size: 0.85rem;
   }
   .bad {
-    color: #f56565;
+    color: var(--err);
   }
   .dim {
-    color: var(--dim);
-    font-size: 0.85em;
+    font-size: 0.93em;
   }
 </style>

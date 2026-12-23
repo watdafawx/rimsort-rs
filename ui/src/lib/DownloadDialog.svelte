@@ -68,14 +68,4 @@
   .dialog {
     width: min(600px, 92vw);
   }
-
-  textarea {
-    font: inherit;
-    color: inherit;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    padding: 0.4rem;
-    resize: vertical;
-  }
 </style>

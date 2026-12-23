@@ -63,7 +63,7 @@
       <p class="dim">
         {t('{n} mods would move; everything else only shifts to make room.', { n: moves.length })}
       </p>
-      <ul>
+      <ul class="records">
         {#each moves.slice(0, 80) as m (m.id)}
           <li>
             <span class="arrow" class:up={m.to < m.from}>{m.to < m.from ? '↑' : '↓'}</span>
@@ -91,14 +91,12 @@
     max-height: 46vh;
     overflow: auto;
     display: grid;
-    gap: 1px;
   }
   li {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.2rem 0.4rem;
-    border-radius: var(--radius-sm);
+    padding-block: 0.35rem;
   }
   li:hover {
     background: var(--hover);

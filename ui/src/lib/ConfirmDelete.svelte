@@ -41,26 +41,16 @@
   .dialog {
     width: min(560px, 92vw);
   }
-
-  p {
-    margin: 0;
-  }
   .path {
-    font-size: 0.8rem;
+    font-family: var(--mono);
+    font-size: 0.85em;
     color: var(--dim);
     word-break: break-all;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
   }
   .warn {
-    color: #ecc94b;
-    font-size: 0.9rem;
-  }
-
-  .danger {
-    background: #c53030;
-    border-color: #c53030;
-    color: #fff;
-  }
-  .danger:hover {
-    background: #e53e3e !important;
+    color: var(--warn);
   }
 </style>

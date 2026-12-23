@@ -58,7 +58,7 @@
           ? t('{n} required mod is not in your active list.', { n: 1 })
           : t('{n} required mods are not in your active list.', { n: deps.length })}
       </p>
-      <ul>
+      <ul class="records">
         {#each deps as d (d.package_id)}
           <li>
             <div class="what">
@@ -68,20 +68,23 @@
             </div>
             <div class="acts">
               {#if d.installed}
-                <button class="primary" onclick={() => enableOne(d)}>{t('Enable')}</button>
+                <button class="primary small" onclick={() => enableOne(d)}>{t('Enable')}</button>
               {:else}
                 <button
+                  class="small"
                   disabled={!d.workshop_id || !!app.jobTask}
                   title={t('Download with SteamCMD into your local mods folder')}
                   onclick={() => downloadMods([d.workshop_id!])}>{t('Download')}</button
                 >
               {/if}
               <button
+                class="small"
                 disabled={!d.workshop_id}
                 title={t('Subscribe in the Steam client; Steam downloads it')}
                 onclick={() => steamSubscribe([d.workshop_id!], true)}>{t('Subscribe')}</button
               >
               <button
+                class="small"
                 disabled={!d.workshop_id}
                 onclick={() =>
                   openUrl(
@@ -108,36 +111,15 @@
   .dialog {
     width: min(760px, 92vw);
   }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    overflow: auto;
-    display: grid;
-    gap: 0.4rem;
-  }
-  li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.5rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--panel);
-  }
   .what {
     min-width: 0;
   }
   .acts {
     display: flex;
-    gap: 0.5rem;
-    align-items: center;
+    gap: 0.4rem;
     flex: none;
   }
-  .dim {
-    color: var(--dim);
-    font-size: 0.85em;
+  .what .dim {
+    font-size: 0.9em;
   }
 </style>

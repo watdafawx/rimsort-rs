@@ -140,9 +140,11 @@ describe('ModList filtering', () => {
     expect(names().sort()).toEqual(['Mod b', 'Mod c'])
   })
 
-  it('shows a colored stripe and dims invalid mods', () => {
+  it('shows a colour mark and dims invalid mods', () => {
     setup({ rows: [row('a', { color: '#ff0000' }), row('b', { valid: false })] })
-    expect((opt('Mod a') as HTMLElement).style.boxShadow).toContain('#ff0000')
+    expect(opt('Mod a').querySelector<HTMLElement>('.mark')!.style.background).toBe(
+      'rgb(255, 0, 0)',
+    )
     expect(opt('Mod b').classList.contains('invalid')).toBe(true)
   })
 })

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { dialogFocus } from './actions'
+  import Icon from './Icon.svelte'
   import { onMount } from 'svelte'
   import type { SnapshotInfo } from '../bindings'
   import { call, commands, toast } from './ipc.svelte'
@@ -75,7 +76,7 @@
       />
       <button class="primary" type="submit" disabled={!name.trim()}>{t('Save snapshot')}</button>
     </form>
-    <ul>
+    <ul class="records">
       {#each list as s (s.name)}
         <li>
           <div class="what">
@@ -85,9 +86,13 @@
             >
           </div>
           <div class="acts">
-            <button onclick={() => load(s)}>{t('Load')}</button>
-            <button onclick={() => oncompare(`snapshot:${s.name}`)}>{t('Compare')}</button>
-            <button class="ghost" onclick={() => remove(s)} aria-label={t('Delete')}>✕</button>
+            <button class="small" onclick={() => load(s)}>{t('Load')}</button>
+            <button class="small" onclick={() => oncompare(`snapshot:${s.name}`)}
+              >{t('Compare')}</button
+            >
+            <button class="ghost icon small" onclick={() => remove(s)} aria-label={t('Delete')}
+              ><Icon name="trash" size={15} /></button
+            >
           </div>
         </li>
       {:else}
@@ -109,24 +114,12 @@
   .new input {
     flex: 1;
   }
-  ul {
+  ul.records {
     max-height: 46vh;
-    overflow: auto;
-    display: grid;
-    gap: 0.3rem;
-  }
-  li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.4rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
   }
   .what {
     display: grid;
+    min-width: 0;
   }
   .acts {
     display: flex;

@@ -133,15 +133,16 @@
           onclick={() => run(item)}
         >
           {#if item.kind === 'action'}
-            <span class="tag">{t('Action')}</span>
+            <span class="kind"><Icon name="toggle" size={15} /></span>
             <span class="name">{item.action.label}</span>
             {#if item.action.keys}<span class="keys"
                 >{#each item.action.keys.split('+') as k (k)}<kbd>{k.trim()}</kbd>{/each}</span
               >{/if}
           {:else}
-            <span class="tag mod">{item.list === 'active' ? t('Active') : t('Inactive')}</span>
+            <span class="kind"><Icon name="package" size={15} /></span>
             <span class="name">{item.row.name}</span>
             <span class="sub">{item.row.package_id}</span>
+            <span class="where">{item.list === 'active' ? t('Active') : t('Inactive')}</span>
           {/if}
         </button>
       {:else}
@@ -177,13 +178,13 @@
     flex: 1;
     border: 0;
     background: transparent;
-    box-shadow: none;
+    outline: none;
     padding: 0;
     font-size: 1.05rem;
     color: var(--fg);
   }
   .q input:focus {
-    box-shadow: none;
+    outline: none;
   }
   .list {
     max-height: min(52vh, 420px);
@@ -198,21 +199,22 @@
     text-align: left;
     background: transparent;
     border: 0;
-    padding: 0.4rem 0.55rem;
+    justify-content: flex-start;
+    padding: 0 0.6rem;
     border-radius: var(--radius-sm);
   }
   .it.on {
     background: var(--sel);
   }
-  .tag {
+  .kind {
+    display: inline-flex;
     flex: none;
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--accent);
-    width: 4.2rem;
+    color: var(--dim);
   }
-  .tag.mod {
+  .where {
+    margin-left: auto;
+    flex: none;
+    font-size: 0.85em;
     color: var(--dim);
   }
   .name {

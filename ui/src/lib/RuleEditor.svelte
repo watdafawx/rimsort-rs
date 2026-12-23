@@ -1,5 +1,6 @@
 <script lang="ts">
   import { dialogFocus } from './actions'
+  import Icon from './Icon.svelte'
   import { onMount } from 'svelte'
   import type { ModRulesView, UserRuleDto } from '../bindings'
   import { call, commands, toast } from './ipc.svelte'
@@ -81,7 +82,8 @@
                   >{label(pid)}
                   <button
                     aria-label="Remove"
-                    onclick={() => (user[key] = user[key].filter((p) => p !== pid))}>✕</button
+                    onclick={() => (user[key] = user[key].filter((p) => p !== pid))}
+                    ><Icon name="close" size={12} /></button
                   >
                 </span>
               {/each}
@@ -135,49 +137,43 @@
   .dialog {
     width: min(720px, 92vw);
   }
-
-  h3 {
-    margin: 0.2rem 0;
-    font-size: 0.9rem;
-    color: var(--dim);
-    font-weight: 600;
-  }
-  .dim {
-    color: var(--dim);
-    font-size: 0.85em;
+  section {
+    display: grid;
+    gap: 0.6rem;
   }
   .ro {
-    font-size: 0.85rem;
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.5rem 0.7rem;
+    gap: 0.3rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: 6px;
   }
   .rule {
     display: grid;
-    gap: 0.3rem;
-    margin-bottom: 0.5rem;
+    gap: 0.4rem;
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 0.3rem;
   }
+  .chips:empty {
+    display: none;
+  }
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    background: var(--panel);
+    gap: 0.25rem;
+    background: var(--panel-2);
     border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.1rem 0.2rem 0.1rem 0.6rem;
-    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    padding-left: 0.6rem;
   }
   .chip button {
     border: 0;
     background: none;
-    padding: 0 0.3rem;
+    min-height: 1.7rem;
+    padding: 0 0.4rem;
     color: var(--dim);
   }
   .addrow {
@@ -186,10 +182,5 @@
   }
   .addrow input {
     flex: 1;
-  }
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
   }
 </style>
